@@ -1,6 +1,6 @@
 ---
 name: frontend-code-review
-description: Review frontend diffs, PRs and snippets for JavaScript and Vue 3 regressions. 适用于前端代码审查、合并请求、Pinia、移动端交互、异步请求、消息和埋点变更。根据代码证据报告触发条件、用户影响、最小修复和验证方法。仅在要求评审时使用。
+description: Review frontend diffs, PRs and snippets for JavaScript, TypeScript, React and Vue 3 regressions. 适用于前端代码审查、合并请求、HTML、CSS、React Hooks、Vue、Pinia、移动端交互、异步请求、消息和埋点变更。根据代码证据报告触发条件、用户影响、最小修复和验证方法。仅在要求评审时使用。
 ---
 
 # 前端代码审查
@@ -17,13 +17,36 @@ description: Review frontend diffs, PRs and snippets for JavaScript and Vue 3 re
 
 按变更和调用链读取下表相关分组。链接相对本文件。无法读取规则文件时，仍可追踪实际行为，注明未核对规则，勿编造编号。
 
-| 变更信号 | 规则 |
-| --- | --- |
-| JS、依赖、接口、Promise、提交或重试 | [基础与异步](rules/core.md) |
-| Vue 3 单文件组件、组合函数、Pinia、路由 | [Vue 与状态](rules/vue.md) |
-| 消息、WebSocket、统计、录音、移动端和表单 | [通信与交互](rules/interaction.md) |
+| 变更信号 | 规则 | 条数 |
+| --- | --- | ---: |
+| 变量、控制流、函数、集合和模块 | [JavaScript](rules/core.md) | 35 |
+| TS、TSX 或 Vue 的 TS 脚本 | [TypeScript](rules/typescript.md) | 20 |
+| HTML 页面和模板语义 | [HTML](rules/html.md) | 15 |
+| 样式表与组件样式 | [CSS 与预处理器](rules/css.md) | 20 |
+| Vue 3 组件、组合函数和响应式逻辑 | [Vue 3](rules/vue.md) | 30 |
+| Store 与状态同步 | [Pinia](rules/pinia.md) | 10 |
+| 路由、参数和导航守卫 | [Vue Router](rules/router.md) | 8 |
+| React、JSX、Hooks 和组件组合 | [React](rules/react.md) | 25 |
+| 接口、并发、提交或重试 | [HTTP 与异步](rules/async.md) | 12 |
+| 连接、确认与重连 | [WebSocket](rules/socket.md) | 8 |
+| 表单、弹窗、键盘和可访问性 | [界面与表单](rules/interaction.md) | 15 |
+| 加载、渲染、缓存和包体 | [性能](rules/performance.md) | 12 |
+| 触屏、移动端布局和分页 | [移动端 H5](rules/mobile.md) | 8 |
+| 消息、录音、流式内容和转写 | [消息与语音](rules/media.md) | 8 |
+| 统计、曝光和时长 | [埋点](rules/tracking.md) | 6 |
+| 依赖、构建、测试和公开契约 | [工程与测试](rules/engineering.md) | 8 |
+
+## 规则归属与配置
+
+项目明确采纳阿里规范或用户要求对标时，按语言查阅[阿里 F2E 条款索引](references/f2e.md)，注明原始等级与实际版本。索引只提供检索主题，不能直接推断完整条文。重合条目只报一次。
+
+来源列的字母对应组首链接，后缀指章节号或主题。AJ、AT、AR、AH、AC 对应阿里 F2E 的 JS、TS、React、HTML、CSS。V、P、R、VT 对应 Vue 社区的 Vue、Pinia、Router 和测试。RB、RC、W 对应 Vercel 的 React、组件组合、界面指南。D 指 Dify 的证据复核方法。VD、PD、RD、RT、TT 分别指 Vue、Pinia、Vue Router、React、TypeScript 官方材料。WS、WC、CW、VA、MD 分别指 WebSocket 标准、WCAG、Web Vitals、Vant、MDN。来源为主题参考，具体断言和分级由本项目制定。
+
+若用户提供可信配置，对仓库相对路径先应用 exclude，再去掉 disabled，加入匹配的团队规则，最后按 severity 覆盖等级。路径用 / 分隔，* 匹配段内，** 匹配任意层目录，大小写敏感。配置错误应明确报告。没有配置时保持默认。只把确认适用的规则用于结论。JS 规则也适用于 TS 的运行时行为，React 规则需有框架证据，Vue 规则需核对实际版本。阿里风格项仅在项目采纳时提示。
 
 ## 追踪与复核
+
+- 采用 Dify 的证据复核思路。先确定行为由哪个模块负责。删除或移动逻辑时，追查原先的保护现在由谁承担。检查所有受影响的公开类型、示例和测试。明确区分需求契约、项目约定与用户可见故障。
 
 - 从变更行沿事件绑定追到参数构造、请求、回调、状态写入和最终展示。分别检查请求发出前、发出后、完成后。共享函数有多个调用者时逐个复核，合并同一根因并注明不同影响。
 - 写出最短失败序列。调换两次响应顺序，插入一次推送，模拟同步抛错、异步拒绝、取消、离开页面或切换对象。先核对防重、版本保护、外层捕获、框架自动清理和协议保证。区分推演和实际执行。
@@ -38,4 +61,6 @@ description: Review frontend diffs, PRs and snippets for JavaScript and Vue 3 re
 
 ## 可选的差异定位
 
-可用 Git 和 Python 3.9+ 时，在本技能目录执行 `python3 scripts/plan.py --repo /path/to/project --base HEAD^ --head HEAD` 定位最近一次提交。其他范围应替换为实际两端，PR 先计算共同祖先。工作区、片段和全量审查直接读材料。输出中的 base 为删除行、head 为新增行，rules 对应 rules 目录的同名 Markdown，signals 只是关键词。检查所有变更路径，包括未命中的函数、仅删除的保护和相关调用方。
+在技能目录执行 `python3 scripts/plan.py --repo /path/to/project --base HEAD^ --head HEAD`。替换成实际两端，分支审查先取共同祖先。工作区或片段直接读代码。Git 与 Python 3.11+ 可用时，可传 --config 指定可信 TOML。默认配置见 [团队配置](config/review.toml)。base 行号指删除，head 行号指新增。rules 对应规则文件。signals 和规则分组只是线索，检查未命中的调用方与仅删除的保护。
+
+若可选工具已安装，按 [静态检查说明](lint/README.md) 运行 lint/check.mjs。只使用输出中实际完成的检查，按配置和上下文复核候选。工具失败或缺失时说明范围并继续文本审查。

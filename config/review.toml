@@ -1,0 +1,17 @@
+# 仅使用用户认可的配置。路径相对待审仓库，** 可以匹配零层或多层目录。
+disabled = []
+exclude = []
+# exclude = ["**/generated/**", "vendor/**"]
+# disabled = ["FE-JS-035"]
+
+[severity]
+# FE-TRACK-002 = "P1"
+
+# [[rule]]
+# id = "TEAM-UI-001"
+# paths = ["src/**/*.vue"]
+# grade = "推荐"
+# severity = "P2"
+# source = "组件约定 1.2"
+# check = "允许取消的对话框关闭后，草稿不应写回父组件。"
+# verify = "修改后取消并重新打开，核对原值。排除自动保存表单。"

@@ -1,12 +1,38 @@
-# Vue 3、Pinia 与路由
+# Vue 3
 
-按所在包实际版本判断。Vue 官方文档解释框架行为，下面的检查条件、编号与优先级属于本项目。Vue 2 或框架不明时，只报告能从代码独立证明的后果。
+适用于Vue 3 组件、组合函数和响应式逻辑。按实际版本和可达路径复核。
 
-| 编号 | 等级 | 检查与影响 | 排除条件与回归验证 |
-| --- | --- | --- | --- |
-| FE-VUE-001 | 强制 P2 | [响应式对象](https://vuejs.org/guide/essentials/reactivity-fundamentals.html)的基本值脱离代理后，依赖它的显示或提交值可能停留在初始状态。 | 排除显式快照、ref 和 Vue 3.5+ 同一 script setup 中编译器处理的 [defineProps 解构](https://vuejs.org/guide/components/props.html#reactive-props-destructure)。更新父值后检查视图及提交值。 |
-| FE-VUE-002 | 强制 P1 | 改动 [v-model](https://vuejs.org/guide/components/v-model.html) 或自定义事件时，对照父子两端的属性名、事件名、参数形状和触发顺序。警惕先清空后读取。 | 核对 defineModel、事件转发和显式映射。验证输入、清空、确认三次事件的值和调用次数。 |
-| FE-VUE-003 | 强制 P2 | 追踪[侦听器](https://vuejs.org/guide/essentials/watchers.html#side-effect-cleanup)、计时器、全局事件与订阅的所有者。依赖变化、停用或卸载后，旧回调是否仍改写页面。 | 同步创建的组件侦听器可自动停止，但已发出的异步工作需单独核对。验证反复挂载与切换。Vue 3.5 的 onWatcherCleanup 需在 await 前注册。 |
-| FE-VUE-004 | 推荐 P2 | 重排或过滤有输入状态的[列表](https://vuejs.org/guide/essentials/list.html#maintaining-state-with-key)时，重复或不稳定的 key 会让局部状态跟错对象。 | 静态无状态列表不因索引键单独报错。在第二行输入草稿后删除首行，检查草稿所属记录。 |
-| FE-PINIA-001 | 强制 P2 | [Pinia](https://pinia.vuejs.org/core-concepts/#destructuring-from-a-store) 的 state 或 getter 直接解构后，检查替换状态时使用方是否仍持有旧值。 | 解构 action、storeToRefs、刻意快照均可接受。替换整个字段后观察界面。与 FE-VUE-001 同根时只报本项。 |
-| FE-ROUTE-001 | 强制 P1 | 当同一路由参数变化且组件复用，若只依赖初次挂载或 [beforeEnter](https://router.vuejs.org/guide/advanced/navigation-guards.html#per-route-guard)，可能继续展示旧详情。 | 核查组件更新守卫、参数侦听、按键重新挂载或数据加载器。由详情 A 切到 B 再返回，核对内容与地址。 |
+[V](https://github.com/vuejs-ai/skills/blob/198f0cd8f7f9c0a3d9b566ccc16de6677519ee78/skills/vue-best-practices/SKILL.md) · [VD](https://vuejs.org/guide/introduction.html)。来源列标出参考主题，“实践”表示本项目归纳。编号和等级由本项目定义。
+
+| 编号 | 等级 | 检查与影响 | 排除条件与回归验证 | 来源主题 |
+| --- | --- | --- | --- | --- |
+| FE-VUE-001 | 强制 P2 | [响应式对象](https://vuejs.org/guide/essentials/reactivity-fundamentals.html)的基本值脱离代理后，依赖它的显示或提交值可能停留在初始状态。 | 排除显式快照、ref 和 Vue 3.5+ 同一 script setup 中编译器处理的 [defineProps 解构](https://vuejs.org/guide/components/props.html#reactive-props-destructure)。更新父值后检查视图及提交值。 | V响应式 |
+| FE-VUE-002 | 强制 P1 | 改动 [v-model](https://vuejs.org/guide/components/v-model.html) 或自定义事件时，对照父子两端的属性名、事件名、参数形状和触发顺序。警惕先清空后读取。 | 核对 defineModel、事件转发和显式映射。验证输入、清空、确认三次事件的值和调用次数。 | V数据流 |
+| FE-VUE-003 | 强制 P2 | 追踪[侦听器](https://vuejs.org/guide/essentials/watchers.html#side-effect-cleanup)、计时器、全局事件与订阅的所有者。依赖变化、停用或卸载后，旧回调是否仍改写页面。 | 同步创建的组件侦听器可自动停止，但已发出的异步工作需单独核对。验证反复挂载与切换。Vue 3.5 的 onWatcherCleanup 需在 await 前注册。 | VD侦听 |
+| FE-VUE-004 | 推荐 P2 | 重排或过滤有输入状态的[列表](https://vuejs.org/guide/essentials/list.html#maintaining-state-with-key)时，重复或不稳定的 key 会让局部状态跟错对象。 | 静态无状态列表不因索引键单独报错。在第二行输入草稿后删除首行，检查草稿所属记录。 | V模板 |
+| FE-VUE-005 | 强制 P1 | reactive 根对象整体重绑使原消费者失联 | 替换后从已有订阅读取，ref 容器整体赋值除外 | V响应式 |
+| FE-VUE-006 | 推荐 P2 | JS 条件直接测试 ref 对象导致恒真 | 分别赋真假，区分模板自动解包 | V响应式 |
+| FE-VUE-007 | 推荐 P2 | 数组或集合中的 ref 被直接传给标量接口 | 核实实际参数，排除接收 ref 的函数 | V响应式 |
+| FE-VUE-008 | 推荐 P2 | shallowRef 深层变更未触发刷新 | 原地修改后检查视图，整体替换或主动触发除外 | V响应式 |
+| FE-VUE-009 | 推荐 P2 | computed 计算中改写自身输入 | 连续读取两次，检查源数组和额外更新 | V响应式 |
+| FE-VUE-010 | 推荐 P2 | computed 仅依赖非响应式时钟导致值冻结 | 推进模拟时钟，明确一次性快照除外 | V响应式 |
+| FE-VUE-011 | 推荐 P2 | 向 watch 传入属性当前标量而非响应源 | 替换字段，检查 getter 或 ref 是否已提供 | VD侦听 |
+| FE-VUE-012 | 推荐 P2 | watchEffect 在首次 await 后才读取关键依赖 | 只改变该依赖，验证是否重新执行 | VD侦听 |
+| FE-VUE-013 | 推荐 P2 | 深度侦听中对同一对象的新旧引用直接比较 | 嵌套更新后核对差异计算 | VD侦听 |
+| FE-VUE-014 | 强制 P1 | 侦听回调无条件回写监听源造成循环 | 确认写入会继续改变值，收敛式归一化除外 | VD侦听 |
+| FE-VUE-015 | 推荐 P2 | 在 DOM 刷新前读取旧尺寸或焦点 | 下一次渲染后比较，排除 post 调度 | VD更新 |
+| FE-VUE-016 | 推荐 P2 | 子组件直接改写父级传入的共享草稿 | 编辑后取消并检查父数据，明确共享编辑契约除外 | V数据流 |
+| FE-VUE-017 | 推荐 P2 | 中间组件未转发深层事件 | 沿每层绑定核对，排除透传监听和显式注入 | V数据流 |
+| FE-VUE-018 | 推荐 P2 | 多根组件遗漏必要属性透传 | 检查真实元素是否获得 disabled 或 aria 属性 | V数据流 |
+| FE-VUE-019 | 推荐 P2 | 默认插槽回退被空包装元素遮蔽 | 传无内容的条件插槽，检查占位提示 | V数据流 |
+| FE-VUE-020 | 推荐 P2 | 异步渲染或条件移除后继续访问模板 ref | 切换显隐并触发延迟回调，检查空值处理 | V组件 |
+| FE-VUE-021 | 推荐 P2 | 同一节点并用循环和条件且条件依赖循环变量 | 按 Vue 3 编译验证作用域，外层条件除外 | V组件 |
+| FE-VUE-022 | 推荐 P2 | 对象默认值在实例间意外共享 | 挂载两份同时编辑，检查工厂函数 | V组件 |
+| FE-VUE-023 | 推荐 P2 | 组合函数返回普通解构值丢失后续更新 | 改变内部状态并观察外部，显式快照除外 | V组合函数 |
+| FE-VUE-024 | 强制 P1 | 模块级可变状态跨应用或 SSR 请求共享 | 并发初始化两个实例，排除有意的单应用缓存 | V组合函数 |
+| FE-VUE-025 | 推荐 P2 | 脱离组件上下文注册生命周期钩子 | 核对实际注册时机，排除编译器恢复上下文 | V组合函数 |
+| FE-VUE-026 | 推荐 P2 | KeepAlive 停用期间重复订阅活跃任务 | 两次停用再激活，检查事件次数 | VD缓存 |
+| FE-VUE-027 | 推荐 P2 | 加载失败后页面永久处于等待状态 | 模拟分块失败，检查外层错误组件和重试 | VD异步组件 |
+| FE-VUE-028 | 推荐 P2 | 可选提供者缺失时消费端直接解引用 | 独立挂载并核查默认值及必经父级 | VD依赖注入 |
+| FE-VUE-029 | 推荐 P2 | 渲染阶段直接依赖浏览器对象 | 仅在存在 SSR 入口时复测服务端渲染 | VD服务端 |
+| FE-VUE-030 | 推荐 P2 | 动态组件切换复用错误实例导致表单串值 | 同类型不同记录间切换，检查是否显式重置 | V组件 |
